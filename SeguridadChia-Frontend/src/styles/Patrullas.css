@@ -1,0 +1,158 @@
+.patrullas {
+  width: 100%;
+}
+
+.patrullas .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.patrullas h2 {
+  color: #00d4ff;
+  font-size: 28px;
+  margin: 0;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+}
+
+.filters {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.search-input,
+.filter-select {
+  padding: 10px 15px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.search-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: #00d4ff;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+}
+
+.patrullas-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: rgba(30, 30, 46, 0.4);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 30px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.patrullas-table thead {
+  background-color: rgba(0, 212, 255, 0.1);
+  border-bottom: 2px solid #00d4ff;
+}
+
+.patrullas-table th {
+  padding: 15px;
+  text-align: left;
+  color: #00d4ff;
+  font-weight: bold;
+}
+
+.patrullas-table td {
+  padding: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+}
+
+.patrullas-table tbody tr:hover {
+  background-color: rgba(0, 212, 255, 0.05);
+}
+
+.numero {
+  font-weight: bold;
+  color: #00d4ff;
+}
+
+.gps {
+  font-size: 12px;
+  color: #b0b0b0;
+  font-family: monospace;
+}
+
+.badge-en-servicio {
+  background-color: #4caf50;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.badge-disponible {
+  background-color: #00d4ff;
+  color: #0f0f0f;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.badge-en-patrullaje {
+  background-color: #ffa500;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-track,
+.btn-edit {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.3s ease;
+  background-color: #00d4ff;
+  color: #0f0f0f;
+  font-weight: bold;
+}
+
+.btn-track:hover,
+.btn-edit:hover {
+  background-color: #00b0d4;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+.map-container {
+  background-color: rgba(30, 30, 46, 0.4);
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 30px;
+}
+
+.map-container h3 {
+  color: #00d4ff;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+.map-placeholder {
+  background-color: rgba(0, 212, 255, 0.05);
+  border: 2px dashed #444;
+  border-radius: 8px;
+  padding: 60px 20px;
+  text-align: center;
+  color: #888;
+  font-size: 16px;
+}

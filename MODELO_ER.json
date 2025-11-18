@@ -1,0 +1,684 @@
+{
+  "metadata": {
+    "description": "Modelo Entidad-Relación (ER) de SeguridadChia en formato JSON - Útil para importar en herramientas como DBDesigner, Lucidchart, o generar diagramas",
+    "lastUpdated": "2025-11-17"
+  },
+  "database": {
+    "name": "SeguridadChia",
+    "version": "1.0",
+    "description": "Base de datos para Sistema de Vigilancia Inteligente (IoT)",
+    "engine": "SQL Server",
+    "created": "2025-11-17",
+    "entities": [
+      {
+        "name": "Usuarios",
+        "alias": "USERS",
+        "primaryKey": "IdUsuario",
+        "description": "Almacena información de usuarios del sistema",
+        "columns": [
+          {
+            "name": "IdUsuario",
+            "type": "INT",
+            "nullable": false,
+            "isPrimaryKey": true,
+            "isIdentity": true,
+            "description": "Identificador único del usuario"
+          },
+          {
+            "name": "NombreCompleto",
+            "type": "NVARCHAR(200)",
+            "nullable": false,
+            "description": "Nombre completo del usuario"
+          },
+          {
+            "name": "TipoUsuario",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "constraint": "CHECK (TipoUsuario IN ('Admin', 'Agente', 'Patrullero', 'Supervisor'))",
+            "description": "Tipo de usuario del sistema"
+          },
+          {
+            "name": "TipoDocumento",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "description": "Tipo de documento (CC, CE, Pasaporte)"
+          },
+          {
+            "name": "Documento",
+            "type": "NVARCHAR(20)",
+            "nullable": false,
+            "isUnique": true,
+            "description": "Número de identificación único"
+          },
+          {
+            "name": "Email",
+            "type": "NVARCHAR(100)",
+            "nullable": false,
+            "isUnique": true,
+            "description": "Correo electrónico único"
+          },
+          {
+            "name": "Teléfono",
+            "type": "NVARCHAR(20)",
+            "nullable": true,
+            "description": "Número de contacto"
+          },
+          {
+            "name": "Estado",
+            "type": "BIT",
+            "nullable": false,
+            "default": 1,
+            "description": "1=Activo, 0=Inactivo"
+          },
+          {
+            "name": "Contraseña",
+            "type": "NVARCHAR(255)",
+            "nullable": true,
+            "description": "Contraseña encriptada"
+          },
+          {
+            "name": "FechaRegistro",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "GETDATE()",
+            "description": "Fecha de creación del registro"
+          }
+        ],
+        "indexes": [
+          "IX_Usuarios_Email",
+          "IX_Usuarios_Documento",
+          "IX_Usuarios_TipoUsuario"
+        ]
+      },
+      {
+        "name": "Patrullas",
+        "alias": "PATROLS",
+        "primaryKey": "IdPatrulla",
+        "description": "Equipos de patrulla en campo",
+        "foreignKeys": [
+          {
+            "column": "IdLider",
+            "references": "Usuarios(IdUsuario)",
+            "description": "Usuario líder de la patrulla"
+          }
+        ],
+        "columns": [
+          {
+            "name": "IdPatrulla",
+            "type": "INT",
+            "nullable": false,
+            "isPrimaryKey": true,
+            "isIdentity": true,
+            "description": "Identificador único"
+          },
+          {
+            "name": "Numero",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "isUnique": true,
+            "description": "Código de patrulla (P-001, P-002)"
+          },
+          {
+            "name": "IdLider",
+            "type": "INT",
+            "nullable": false,
+            "isForeignKey": true,
+            "description": "Usuario líder de la patrulla"
+          },
+          {
+            "name": "Zona",
+            "type": "NVARCHAR(100)",
+            "nullable": false,
+            "description": "Zona asignada (Norte, Sur, Centro)"
+          },
+          {
+            "name": "Estado",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "constraint": "CHECK (Estado IN ('En Servicio', 'Disponible', 'En Patrullaje'))",
+            "description": "Estado de la patrulla"
+          },
+          {
+            "name": "Latitud",
+            "type": "DECIMAL(9,6)",
+            "nullable": true,
+            "description": "Coordenada GPS actual"
+          },
+          {
+            "name": "Longitud",
+            "type": "DECIMAL(9,6)",
+            "nullable": true,
+            "description": "Coordenada GPS actual"
+          },
+          {
+            "name": "VehiculoMatricula",
+            "type": "NVARCHAR(20)",
+            "nullable": true,
+            "description": "Matrícula del vehículo"
+          },
+          {
+            "name": "FechaUltimaActualizacion",
+            "type": "DATETIME",
+            "nullable": true,
+            "default": "GETDATE()",
+            "description": "Última actualización de ubicación"
+          },
+          {
+            "name": "FechaRegistro",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "GETDATE()",
+            "description": "Fecha de creación"
+          }
+        ],
+        "indexes": [
+          "IX_Patrullas_Lider",
+          "IX_Patrullas_Zona",
+          "IX_Patrullas_Estado",
+          "IX_Patrullas_GPS"
+        ]
+      },
+      {
+        "name": "Camaras",
+        "alias": "CAMERAS",
+        "primaryKey": "IdCamara",
+        "description": "Cámaras de vigilancia IoT distribuidas",
+        "columns": [
+          {
+            "name": "IdCamara",
+            "type": "INT",
+            "nullable": false,
+            "isPrimaryKey": true,
+            "isIdentity": true,
+            "description": "Identificador único"
+          },
+          {
+            "name": "Numero",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "isUnique": true,
+            "description": "Código de cámara (CAM-001)"
+          },
+          {
+            "name": "Ubicacion",
+            "type": "NVARCHAR(200)",
+            "nullable": false,
+            "description": "Ubicación física"
+          },
+          {
+            "name": "Latitud",
+            "type": "DECIMAL(9,6)",
+            "nullable": true,
+            "description": "Coordenada GPS"
+          },
+          {
+            "name": "Longitud",
+            "type": "DECIMAL(9,6)",
+            "nullable": true,
+            "description": "Coordenada GPS"
+          },
+          {
+            "name": "Resolucion",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "description": "720p, 1080p, 4K"
+          },
+          {
+            "name": "Estado",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "constraint": "CHECK (Estado IN ('Activa', 'Inactiva', 'Mantenimiento'))",
+            "description": "Estado operacional"
+          },
+          {
+            "name": "IP",
+            "type": "VARCHAR(45)",
+            "nullable": false,
+            "isUnique": true,
+            "description": "Dirección IP"
+          },
+          {
+            "name": "Puerto",
+            "type": "INT",
+            "nullable": true,
+            "description": "Puerto RTSP/HTTP"
+          },
+          {
+            "name": "Usuario",
+            "type": "NVARCHAR(100)",
+            "nullable": true,
+            "description": "Usuario de acceso"
+          },
+          {
+            "name": "Contraseña",
+            "type": "NVARCHAR(255)",
+            "nullable": true,
+            "description": "Contraseña encriptada"
+          },
+          {
+            "name": "TipoAcceso",
+            "type": "NVARCHAR(50)",
+            "nullable": true,
+            "description": "RTSP, HTTP, ONVIF"
+          },
+          {
+            "name": "FechaInstalacion",
+            "type": "DATE",
+            "nullable": true,
+            "description": "Fecha de instalación"
+          },
+          {
+            "name": "UltimaActividad",
+            "type": "DATETIME",
+            "nullable": true,
+            "description": "Último acceso registrado"
+          },
+          {
+            "name": "FechaRegistro",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "GETDATE()",
+            "description": "Fecha de creación"
+          }
+        ],
+        "indexes": [
+          "IX_Camaras_Estado",
+          "IX_Camaras_GPS",
+          "IX_Camaras_IP"
+        ]
+      },
+      {
+        "name": "Incidentes",
+        "alias": "INCIDENTS",
+        "primaryKey": "IdIncidente",
+        "description": "Incidentes de seguridad reportados",
+        "foreignKeys": [
+          {
+            "column": "IdReportero",
+            "references": "Usuarios(IdUsuario)",
+            "description": "Usuario que reportó"
+          },
+          {
+            "column": "IdPatrullaAsignada",
+            "references": "Patrullas(IdPatrulla)",
+            "description": "Patrulla asignada"
+          },
+          {
+            "column": "IdCamara",
+            "references": "Camaras(IdCamara)",
+            "description": "Cámara que capturó"
+          }
+        ],
+        "columns": [
+          {
+            "name": "IdIncidente",
+            "type": "INT",
+            "nullable": false,
+            "isPrimaryKey": true,
+            "isIdentity": true,
+            "description": "Identificador único"
+          },
+          {
+            "name": "Titulo",
+            "type": "NVARCHAR(200)",
+            "nullable": false,
+            "description": "Descripción breve"
+          },
+          {
+            "name": "Descripcion",
+            "type": "NVARCHAR(MAX)",
+            "nullable": true,
+            "description": "Detalles completos"
+          },
+          {
+            "name": "IdReportero",
+            "type": "INT",
+            "nullable": false,
+            "isForeignKey": true,
+            "description": "Usuario reportero"
+          },
+          {
+            "name": "IdPatrullaAsignada",
+            "type": "INT",
+            "nullable": true,
+            "isForeignKey": true,
+            "description": "Patrulla encargada"
+          },
+          {
+            "name": "Ubicacion",
+            "type": "NVARCHAR(200)",
+            "nullable": false,
+            "description": "Ubicación del incidente"
+          },
+          {
+            "name": "Latitud",
+            "type": "DECIMAL(9,6)",
+            "nullable": true,
+            "description": "Coordenada GPS"
+          },
+          {
+            "name": "Longitud",
+            "type": "DECIMAL(9,6)",
+            "nullable": true,
+            "description": "Coordenada GPS"
+          },
+          {
+            "name": "Prioridad",
+            "type": "NVARCHAR(20)",
+            "nullable": false,
+            "constraint": "CHECK (Prioridad IN ('Crítico', 'Moderado', 'Bajo'))",
+            "description": "Nivel de severidad"
+          },
+          {
+            "name": "Estado",
+            "type": "NVARCHAR(50)",
+            "nullable": false,
+            "constraint": "CHECK (Estado IN ('Abierto', 'En Proceso', 'Resuelto', 'Cerrado'))",
+            "description": "Estado del incidente"
+          },
+          {
+            "name": "IdCamara",
+            "type": "INT",
+            "nullable": true,
+            "isForeignKey": true,
+            "description": "Cámara originaria"
+          },
+          {
+            "name": "FechaReporte",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "GETDATE()",
+            "description": "Fecha y hora del reporte"
+          },
+          {
+            "name": "FechaResolucion",
+            "type": "DATETIME",
+            "nullable": true,
+            "description": "Fecha y hora de resolución"
+          },
+          {
+            "name": "NumeroBoleta",
+            "type": "NVARCHAR(50)",
+            "nullable": true,
+            "description": "Número de boleta/reporte"
+          },
+          {
+            "name": "PersonasAfectadas",
+            "type": "INT",
+            "nullable": true,
+            "description": "Cantidad de personas"
+          },
+          {
+            "name": "Observaciones",
+            "type": "NVARCHAR(MAX)",
+            "nullable": true,
+            "description": "Observaciones adicionales"
+          }
+        ],
+        "indexes": [
+          "IX_Incidentes_Estado",
+          "IX_Incidentes_Prioridad",
+          "IX_Incidentes_Reportero",
+          "IX_Incidentes_Patrulla",
+          "IX_Incidentes_Camara",
+          "IX_Incidentes_Fecha",
+          "IX_Incidentes_GPS"
+        ]
+      },
+      {
+        "name": "Respuestas",
+        "alias": "RESPONSES",
+        "primaryKey": "IdRespuesta",
+        "description": "Seguimiento de respuesta a incidentes",
+        "foreignKeys": [
+          {
+            "column": "IdIncidente",
+            "references": "Incidentes(IdIncidente)",
+            "description": "Incidente"
+          },
+          {
+            "column": "IdAgente",
+            "references": "Usuarios(IdUsuario)",
+            "description": "Agente que responde"
+          }
+        ],
+        "columns": [
+          {
+            "name": "IdRespuesta",
+            "type": "INT",
+            "nullable": false,
+            "isPrimaryKey": true,
+            "isIdentity": true
+          },
+          {
+            "name": "IdIncidente",
+            "type": "INT",
+            "nullable": false,
+            "isForeignKey": true
+          },
+          {
+            "name": "IdAgente",
+            "type": "INT",
+            "nullable": false,
+            "isForeignKey": true
+          },
+          {
+            "name": "TiempoRespuesta",
+            "type": "INT",
+            "nullable": true,
+            "description": "En minutos"
+          },
+          {
+            "name": "Notas",
+            "type": "NVARCHAR(MAX)",
+            "nullable": true
+          },
+          {
+            "name": "FechaRespuesta",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "GETDATE()"
+          }
+        ]
+      },
+      {
+        "name": "EventosVigilancia",
+        "alias": "SURVEILLANCE_EVENTS",
+        "primaryKey": "IdEvento",
+        "description": "Log de eventos IoT capturados por cámaras",
+        "foreignKeys": [
+          {
+            "column": "IdCamara",
+            "references": "Camaras(IdCamara)",
+            "description": "Cámara que capturó"
+          }
+        ],
+        "columns": [
+          {
+            "name": "IdEvento",
+            "type": "INT",
+            "nullable": false,
+            "isPrimaryKey": true,
+            "isIdentity": true
+          },
+          {
+            "name": "IdCamara",
+            "type": "INT",
+            "nullable": false,
+            "isForeignKey": true
+          },
+          {
+            "name": "TipoEvento",
+            "type": "NVARCHAR(50)",
+            "nullable": true,
+            "description": "Movimiento, Sonido, Intruso"
+          },
+          {
+            "name": "Descripcion",
+            "type": "NVARCHAR(MAX)",
+            "nullable": true
+          },
+          {
+            "name": "Severidad",
+            "type": "NVARCHAR(20)",
+            "nullable": true
+          },
+          {
+            "name": "URLGrabacion",
+            "type": "NVARCHAR(500)",
+            "nullable": true,
+            "description": "URL del video/grabación"
+          },
+          {
+            "name": "FechaEvento",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "GETDATE()"
+          }
+        ]
+      },
+      {
+        "name": "AuditoriaLog",
+        "alias": "AUDIT_LOG",
+        "primaryKey": "IdAuditoria",
+        "description": "Registro de cambios y acciones de usuarios",
+        "columns": [
+          {
+            "name": "IdAuditoria",
+            "type": "INT",
+            "nullable": false,
+            "isPrimaryKey": true,
+            "isIdentity": true
+          },
+          {
+            "name": "IdUsuario",
+            "type": "INT",
+            "nullable": true,
+            "isForeignKey": true,
+            "description": "Usuario que realizó la acción"
+          },
+          {
+            "name": "Accion",
+            "type": "NVARCHAR(100)",
+            "nullable": true,
+            "description": "Crear, Modificar, Eliminar, etc."
+          },
+          {
+            "name": "Tabla",
+            "type": "NVARCHAR(50)",
+            "nullable": true,
+            "description": "Tabla afectada"
+          },
+          {
+            "name": "IdRegistro",
+            "type": "INT",
+            "nullable": true,
+            "description": "ID del registro modificado"
+          },
+          {
+            "name": "ValoresAnteriores",
+            "type": "NVARCHAR(MAX)",
+            "nullable": true
+          },
+          {
+            "name": "ValoresNuevos",
+            "type": "NVARCHAR(MAX)",
+            "nullable": true
+          },
+          {
+            "name": "DireccionIP",
+            "type": "VARCHAR(45)",
+            "nullable": true
+          },
+          {
+            "name": "FechaHora",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "GETDATE()"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "FK_Patrullas_Usuarios",
+        "fromTable": "Patrullas",
+        "fromColumn": "IdLider",
+        "toTable": "Usuarios",
+        "toColumn": "IdUsuario",
+        "cardinality": "1:N",
+        "type": "Mandatory"
+      },
+      {
+        "name": "FK_Incidentes_Reportero",
+        "fromTable": "Incidentes",
+        "fromColumn": "IdReportero",
+        "toTable": "Usuarios",
+        "toColumn": "IdUsuario",
+        "cardinality": "N:1",
+        "type": "Mandatory"
+      },
+      {
+        "name": "FK_Incidentes_Patrulla",
+        "fromTable": "Incidentes",
+        "fromColumn": "IdPatrullaAsignada",
+        "toTable": "Patrullas",
+        "toColumn": "IdPatrulla",
+        "cardinality": "N:1",
+        "type": "Optional"
+      },
+      {
+        "name": "FK_Incidentes_Camara",
+        "fromTable": "Incidentes",
+        "fromColumn": "IdCamara",
+        "toTable": "Camaras",
+        "toColumn": "IdCamara",
+        "cardinality": "N:1",
+        "type": "Optional"
+      },
+      {
+        "name": "FK_Respuestas_Incidente",
+        "fromTable": "Respuestas",
+        "fromColumn": "IdIncidente",
+        "toTable": "Incidentes",
+        "toColumn": "IdIncidente",
+        "cardinality": "1:N",
+        "type": "Mandatory"
+      },
+      {
+        "name": "FK_Respuestas_Agente",
+        "fromTable": "Respuestas",
+        "fromColumn": "IdAgente",
+        "toTable": "Usuarios",
+        "toColumn": "IdUsuario",
+        "cardinality": "N:1",
+        "type": "Mandatory"
+      },
+      {
+        "name": "FK_Eventos_Camara",
+        "fromTable": "EventosVigilancia",
+        "fromColumn": "IdCamara",
+        "toTable": "Camaras",
+        "toColumn": "IdCamara",
+        "cardinality": "1:N",
+        "type": "Mandatory"
+      },
+      {
+        "name": "FK_Auditoria_Usuario",
+        "fromTable": "AuditoriaLog",
+        "fromColumn": "IdUsuario",
+        "toTable": "Usuarios",
+        "toColumn": "IdUsuario",
+        "cardinality": "N:1",
+        "type": "Optional"
+      }
+    ],
+    "statistics": {
+      "totalTables": 7,
+      "totalRelationships": 8,
+      "totalIndexes": 28,
+      "primaryKeys": 7,
+      "foreignKeys": 9
+    }
+  }
+}

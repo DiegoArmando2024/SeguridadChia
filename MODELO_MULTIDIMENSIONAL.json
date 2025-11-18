@@ -1,0 +1,468 @@
+{
+  "metadata": {
+    "name": "Modelo Multidimensional - SeguridadChia DW",
+    "type": "Data Warehouse",
+    "schema": "Snowflake",
+    "version": "1.0",
+    "lastUpdated": "2025-11-17",
+    "purpose": "Análisis y reporting de vigilancia"
+  },
+  "factTables": [
+    {
+      "name": "HECHOS_INCIDENTES",
+      "description": "Medidas y métricas de incidentes de seguridad",
+      "type": "Additive",
+      "granularity": "Daily by User, Patrol, Camera",
+      "primaryKey": "IdIncidenteHecho",
+      "foreignKeys": [
+        "IdFecha",
+        "IdUsuario",
+        "IdPatrulla",
+        "IdCamara",
+        "IdUbicacion",
+        "IdPrioridad",
+        "IdStatus"
+      ],
+      "measures": [
+        {
+          "name": "CantIncidentes",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantResueltos",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantPendientes",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantCriticos",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "TiempoPromResolucion",
+          "type": "Minutes",
+          "aggregation": "Average"
+        },
+        {
+          "name": "CantPersonasAfectadas",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantAgentesMovilizados",
+          "type": "Count",
+          "aggregation": "Sum"
+        }
+      ]
+    },
+    {
+      "name": "HECHOS_EVENTOS",
+      "description": "Eventos de vigilancia capturados por cámaras",
+      "type": "Additive",
+      "granularity": "Daily by Camera and Event Type",
+      "primaryKey": "IdEventoHecho",
+      "foreignKeys": [
+        "IdFecha",
+        "IdCamara",
+        "IdUbicacion",
+        "IdTipoEvento",
+        "IdSeveridad"
+      ],
+      "measures": [
+        {
+          "name": "CantEventos",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantMovimientos",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantAnomalias",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantAlertas",
+          "type": "Count",
+          "aggregation": "Sum"
+        }
+      ]
+    },
+    {
+      "name": "HECHOS_RESPUESTA",
+      "description": "Métricas de respuesta a incidentes",
+      "type": "Additive",
+      "granularity": "Daily by User and Patrol",
+      "primaryKey": "IdRespuestaHecho",
+      "foreignKeys": [
+        "IdFecha",
+        "IdUsuario",
+        "IdPatrulla"
+      ],
+      "measures": [
+        {
+          "name": "CantRespuestas",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "TiempoPromRespuesta",
+          "type": "Minutes",
+          "aggregation": "Average"
+        },
+        {
+          "name": "CantExitosas",
+          "type": "Count",
+          "aggregation": "Sum"
+        },
+        {
+          "name": "CantFallidas",
+          "type": "Count",
+          "aggregation": "Sum"
+        }
+      ]
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "DIM_USUARIO",
+      "description": "Dimensión de usuarios y agentes",
+      "primaryKey": "IdUsuario",
+      "type": "SCD_Type2",
+      "scdColumns": [
+        "FechaInicioVigencia",
+        "FechaFinVigencia",
+        "EsActual"
+      ],
+      "attributes": [
+        {
+          "name": "IdUsuario",
+          "type": "INT",
+          "description": "Clave natural"
+        },
+        {
+          "name": "NombreCompleto",
+          "type": "NVARCHAR(200)",
+          "description": "Nombre completo"
+        },
+        {
+          "name": "TipoUsuario",
+          "type": "NVARCHAR(50)",
+          "description": "Admin, Agente, Patrullero, Supervisor"
+        },
+        {
+          "name": "Email",
+          "type": "NVARCHAR(100)",
+          "description": "Correo electrónico"
+        },
+        {
+          "name": "Estado",
+          "type": "BIT",
+          "description": "Activo/Inactivo"
+        },
+        {
+          "name": "FechaRegistro",
+          "type": "DATE",
+          "description": "Fecha de registro"
+        }
+      ]
+    },
+    {
+      "name": "DIM_PATRULLA",
+      "description": "Dimensión de patrullas",
+      "primaryKey": "IdPatrulla",
+      "type": "SCD_Type2",
+      "attributes": [
+        {
+          "name": "IdPatrulla",
+          "type": "INT"
+        },
+        {
+          "name": "Numero",
+          "type": "NVARCHAR(50)",
+          "description": "Código P-001, P-002"
+        },
+        {
+          "name": "Zona",
+          "type": "NVARCHAR(100)",
+          "description": "Zona de cobertura"
+        },
+        {
+          "name": "VehiculoMatricula",
+          "type": "NVARCHAR(20)",
+          "description": "Vehículo asignado"
+        }
+      ]
+    },
+    {
+      "name": "DIM_CAMARA",
+      "description": "Dimensión de cámaras de vigilancia",
+      "primaryKey": "IdCamara",
+      "type": "SCD_Type2",
+      "attributes": [
+        {
+          "name": "IdCamara",
+          "type": "INT"
+        },
+        {
+          "name": "Numero",
+          "type": "NVARCHAR(50)",
+          "description": "Código CAM-001"
+        },
+        {
+          "name": "Ubicacion",
+          "type": "NVARCHAR(200)"
+        },
+        {
+          "name": "Resolucion",
+          "type": "NVARCHAR(50)",
+          "values": ["720p", "1080p", "4K"]
+        },
+        {
+          "name": "Estado",
+          "type": "NVARCHAR(50)",
+          "values": ["Activa", "Inactiva", "Mantenimiento"]
+        },
+        {
+          "name": "IP",
+          "type": "VARCHAR(45)"
+        },
+        {
+          "name": "TipoAcceso",
+          "type": "NVARCHAR(50)",
+          "values": ["RTSP", "HTTP", "ONVIF"]
+        }
+      ]
+    },
+    {
+      "name": "DIM_TIEMPO",
+      "description": "Dimensión temporal",
+      "primaryKey": "IdFecha",
+      "type": "Conformed",
+      "attributes": [
+        {
+          "name": "IdFecha",
+          "type": "INT",
+          "description": "YYYYMMDD format"
+        },
+        {
+          "name": "Fecha",
+          "type": "DATE"
+        },
+        {
+          "name": "Año",
+          "type": "INT"
+        },
+        {
+          "name": "Trimestre",
+          "type": "INT",
+          "range": "1-4"
+        },
+        {
+          "name": "Mes",
+          "type": "INT",
+          "range": "1-12"
+        },
+        {
+          "name": "NombreMes",
+          "type": "NVARCHAR(20)"
+        },
+        {
+          "name": "Semana",
+          "type": "INT",
+          "range": "1-53"
+        },
+        {
+          "name": "Dia",
+          "type": "INT",
+          "range": "1-31"
+        },
+        {
+          "name": "NombreDia",
+          "type": "NVARCHAR(20)"
+        },
+        {
+          "name": "DiaSemana",
+          "type": "INT",
+          "range": "1-7"
+        },
+        {
+          "name": "EsFestivo",
+          "type": "BIT"
+        },
+        {
+          "name": "EsFinSemana",
+          "type": "BIT"
+        }
+      ]
+    },
+    {
+      "name": "DIM_UBICACION",
+      "description": "Dimensión geográfica",
+      "primaryKey": "IdUbicacion",
+      "attributes": [
+        {
+          "name": "IdUbicacion",
+          "type": "INT"
+        },
+        {
+          "name": "Direccion",
+          "type": "NVARCHAR(200)"
+        },
+        {
+          "name": "Latitud",
+          "type": "DECIMAL(9,6)"
+        },
+        {
+          "name": "Longitud",
+          "type": "DECIMAL(9,6)"
+        },
+        {
+          "name": "Zona",
+          "type": "NVARCHAR(100)",
+          "description": "Norte, Sur, Centro, Este, Oeste"
+        },
+        {
+          "name": "Sector",
+          "type": "NVARCHAR(100)"
+        },
+        {
+          "name": "Ciudad",
+          "type": "NVARCHAR(100)"
+        }
+      ]
+    },
+    {
+      "name": "DIM_PRIORIDAD",
+      "description": "Dimensión de prioridad",
+      "primaryKey": "IdPrioridad",
+      "type": "Junk",
+      "attributes": [
+        {
+          "name": "IdPrioridad",
+          "type": "INT"
+        },
+        {
+          "name": "Nombre",
+          "type": "NVARCHAR(50)",
+          "values": ["Crítico", "Moderado", "Bajo"]
+        },
+        {
+          "name": "NivelNumerico",
+          "type": "TINYINT",
+          "mapping": {"Crítico": 3, "Moderado": 2, "Bajo": 1}
+        },
+        {
+          "name": "Color",
+          "type": "NVARCHAR(10)",
+          "mapping": {"Crítico": "#FF0000", "Moderado": "#FFA500", "Bajo": "#00FF00"}
+        }
+      ]
+    },
+    {
+      "name": "DIM_STATUS_INCIDENTE",
+      "description": "Dimensión de estados",
+      "primaryKey": "IdStatus",
+      "attributes": [
+        {
+          "name": "IdStatus",
+          "type": "INT"
+        },
+        {
+          "name": "Nombre",
+          "type": "NVARCHAR(50)",
+          "values": ["Abierto", "En Proceso", "Resuelto", "Cerrado"]
+        },
+        {
+          "name": "Orden",
+          "type": "TINYINT",
+          "range": "1-4"
+        }
+      ]
+    }
+  ],
+  "etlProcess": {
+    "frequency": "Daily",
+    "schedule": "23:00 UTC",
+    "steps": [
+      {
+        "step": 1,
+        "name": "Extract",
+        "description": "Extraer datos del sistema transaccional"
+      },
+      {
+        "step": 2,
+        "name": "Validate",
+        "description": "Validar integridad de datos"
+      },
+      {
+        "step": 3,
+        "name": "Transform",
+        "description": "Transformar y calcular medidas"
+      },
+      {
+        "step": 4,
+        "name": "Load",
+        "description": "Cargar en tablas de hechos y dimensiones"
+      },
+      {
+        "step": 5,
+        "name": "Verify",
+        "description": "Verificar reconciliación"
+      }
+    ]
+  },
+  "kpis": [
+    {
+      "name": "Tasa de Resolución de Incidentes",
+      "formula": "(Incidentes Resueltos / Total Incidentes) * 100",
+      "target": ">=95%"
+    },
+    {
+      "name": "Tiempo Promedio de Respuesta",
+      "formula": "AVG(FechaResolucion - FechaReporte)",
+      "target": "<=30 minutos"
+    },
+    {
+      "name": "Disponibilidad de Cámaras",
+      "formula": "(Cámaras Activas / Total Cámaras) * 100",
+      "target": ">=98%"
+    },
+    {
+      "name": "Incidentes Críticos Resueltos",
+      "formula": "COUNT(Incidentes WHERE Prioridad='Crítico' AND Estado='Resuelto')",
+      "target": "100%"
+    }
+  ],
+  "reportingLayers": [
+    {
+      "name": "Executive Dashboard",
+      "frequency": "Real-time",
+      "metrics": ["Incidentes Hoy", "Críticos Abiertos", "Patrullas Activas", "Cámaras Activas"]
+    },
+    {
+      "name": "Operational Report",
+      "frequency": "Hourly",
+      "metrics": ["Incidentes por Zona", "Tiempo de Respuesta", "Desempeño Patrullas"]
+    },
+    {
+      "name": "Tactical Report",
+      "frequency": "Daily",
+      "metrics": ["Tendencias", "Hotspots", "Patrones de Incidentes"]
+    },
+    {
+      "name": "Strategic Report",
+      "frequency": "Monthly",
+      "metrics": ["KPIs", "Tendencias a Largo Plazo", "Análisis Predictivo"]
+    }
+  ]
+}
